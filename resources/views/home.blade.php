@@ -163,20 +163,21 @@
                     <a href="{{ route('productos.catalogo', ['categoria_id' => $categoria->id]) }}" data-aos="{{ $aos }}" class="relative {{ $gridClass }} {{ $heightClass }} overflow-hidden group">
 
                         <!-- Imagen -->
-                        @if ($categoria->imagen)
+                        @php
+                            $imagenCategoria = $categoria->imagen
+                                ? asset('storage/categorias/' . $categoria->imagen)
+                                : asset('storage/categorias/categoria-default.jpg');
+                        @endphp
 
-                            <img src="{{ asset('storage/categorias/' . $categoria->imagen) }}" class="w-full h-full object-cover group-hover:scale-110 transition duration-700" alt="{{ $categoria->nombre }}" loading="lazy" decoding="async">
+                        <!-- Fondo: la misma imagen difuminada para rellenar el recuadro sin franjas vacías -->
+                        <img src="{{ $imagenCategoria }}" class="absolute inset-0 w-full h-full object-cover scale-110 blur-xl opacity-70" alt="" aria-hidden="true" loading="lazy" decoding="async">
 
-                        @else
-
-                            <!-- Imagen por defecto -->
-                            <img src="{{ asset('storage/categorias/categoria-default.jpg') }}" class="w-full h-full object-cover group-hover:scale-110 transition duration-700" alt="{{ $categoria->nombre }}" loading="lazy" decoding="async">
-
-                        @endif
+                        <!-- Imagen completa, sin recortes -->
+                        <img src="{{ $imagenCategoria }}" class="relative w-full h-full object-contain group-hover:scale-105 transition duration-700" alt="{{ $categoria->nombre }}" loading="lazy" decoding="async">
 
 
                         <!-- Degradado -->
-                        <div class="absolute inset-0 bg-gradient-to-t from-black/90 to-transparent"></div>
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent"></div>
 
 
                         <!-- Información -->

@@ -11,10 +11,6 @@
     <div class="producto-card flex h-full flex-col bg-gray-200 p-2 rounded-2xl shadow-sm hover:shadow-xl transition border border-gray-200" data-producto-card data-producto-id="{{ $producto->id }}" data-categoria-id="{{ $producto->categoria_id }}" data-producto-nombre="{{ strtolower($producto->nombre) }}" data-producto-slug="{{ $producto->slug }}" data-marca-id="{{ $producto->marca_id }}" data-producto-fecha="{{ $producto->created_at->timestamp }}">
         <!-- Imagen -->
         <a href="{{ route('producto.detalle', ['producto' => $producto, 'slug' => $producto->slug]) }}" class="flex justify-center relative w-full h-56 overflow-hidden rounded-2xl bg-gray-50 mb-1">
-            <!-- Categoría -->
-            <p class="text-sm text-white bg-black hover:bg-primary rounded-xl absolute top-1 left-1 py-2 px-4">
-                {{ $producto->categoria->nombre }}
-            </p>
             <img src="{{ $miniatura ?? $imagenOriginal }}" class="h-56 object-contain" alt="{{ $producto->nombre }}" loading="lazy" decoding="async" onerror="if (this.src !== this.dataset.original) { this.src = this.dataset.original; }" data-original="{{ $imagenOriginal }}">
         </a>
 
