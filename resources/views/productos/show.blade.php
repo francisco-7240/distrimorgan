@@ -1,11 +1,31 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="es">
     <head>
 
         @include('partials.header')
+        @php
+            // Título, descripción y URL canónica según la categoría o marca filtrada.
+            $nombreFiltro = trim(($categoriaSeleccionada?->nombre ?? '') . ($marcaSeleccionada ? ' ' . $marcaSeleccionada->nombre : ''));
+            $tituloCatalogo = $nombreFiltro !== '' ? $nombreFiltro . ' en Neiva' : 'Catálogo de productos';
+            $descripcionCatalogo = $nombreFiltro !== ''
+                ? 'Compra ' . $nombreFiltro . ' en Distri Morgan, Neiva - Huila. ' . $productos->count() . ' productos disponibles, originales y con garantía. Cotiza en línea o por WhatsApp.'
+                : 'Catálogo de Distri Morgan en Neiva, Huila: básculas, impresoras de etiquetas, lectores de código de barras, selladoras y equipos industriales. ' . $productos->count() . ' productos disponibles.';
+            $parametrosCanonicos = array_filter([
+                'categoria_id' => $categoriaSeleccionada?->id,
+                'marca_id' => $marcaSeleccionada?->id,
+            ]);
+            $canonicalCatalogo = url('/productos') . ($parametrosCanonicos ? '?' . http_build_query($parametrosCanonicos) : '');
+            $primeraImagen = $productos->first()?->imagenes->firstWhere('es_portada', true)?->imagen;
+        @endphp
+        @include('partials.seo', [
+            'titulo' => $tituloCatalogo,
+            'descripcion' => $descripcionCatalogo,
+            'canonical' => $canonicalCatalogo,
+            'imagen' => $nombreFiltro !== '' && $primeraImagen ? asset('storage/' . $primeraImagen) : null,
+            // Los resultados de búsqueda no se indexan para no duplicar contenido.
+            'indexar' => !request()->filled('buscar'),
+        ])
 
-        <title>{{ config('app.name') }} - Productos</title>
-        <meta name="description" content="Distribuidora Morgan - Listado de productos. Encuentra equipos profesionales para potenciar tu negocio.">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
     </head>
@@ -100,7 +120,7 @@
                             </button>
 
                             @foreach ($categorias as $categoria)
-                                @php($idsCategoria = $categoria->subcategorias->pluck('id')->prepend($categoria->id)->implode(','))
+                                @php $idsCategoria = $categoria->subcategorias->pluck('id')->prepend($categoria->id)->implode(','); @endphp
                                 <div class="categoria-grupo">
                                     <div class="flex items-center gap-1">
                                         <button

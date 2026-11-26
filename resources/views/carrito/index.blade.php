@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="es">
     <head>
 
         @include('partials.header')
+        @include('partials.seo', ['titulo' => 'Mi carrito', 'descripcion' => 'Tu carrito de cotización en Distri Morgan.', 'indexar' => false])
 
-        <title>{{ config('app.name') }} - Mi Carrito</title>
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
     </head>

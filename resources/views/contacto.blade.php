@@ -1,11 +1,10 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="es">
     <head>
 
         @include('partials.header')
+        @include('partials.seo', ['titulo' => 'Contacto', 'descripcion' => 'Contáctanos en Neiva, Huila: cotiza básculas, equipos industriales y servicio técnico. Escríbenos a ventas@distrimorgan.com o llámanos al +57 302 6400248.'])
 
-        <title>{{ config('app.name') }} - Contacto</title>
-        <meta name="description" content="Distribuidora Morgan - Contáctanos para obtener información sobre nuestros productos y servicios. Estamos aquí para ayudarte a potenciar tu negocio con maquinaria industrial, herramientas especializadas y servicio técnico certificado.">
 
     </head>
     <body class="bg-white">

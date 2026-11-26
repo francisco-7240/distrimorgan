@@ -1,9 +1,8 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="scroll-smooth">
+<html lang="es" class="scroll-smooth">
 <head>
     @include('partials.header')
-    <title>{{ config('app.name') }} - Inicio</title>
-    <meta name="description" content="Distribuidora líder en herramientas y equipos industriales. Más de 15 años ofreciendo calidad y servicio excepcional">
+    @include('partials.seo', ['titulo' => 'Equipos industriales, básculas y servicio técnico en Neiva', 'descripcion' => 'Distri Morgan: distribuidora en Neiva, Huila, de básculas, impresoras de etiquetas, lectores de código de barras, selladoras y equipos para tu negocio. Productos originales y garantía.'])
     <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
 </head>
 <body class="overflow-x-hidden">

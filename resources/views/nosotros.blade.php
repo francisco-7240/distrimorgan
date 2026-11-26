@@ -1,11 +1,10 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="es">
     <head>
 
         @include('partials.header')
+        @include('partials.seo', ['titulo' => 'Nosotros', 'descripcion' => 'Conoce Distri Morgan, distribuidora de equipos industriales y profesionales en Neiva, Huila: nuestra misión, visión y compromiso con la calidad.'])
 
-        <title>{{ config('app.name') }} - Nosotros</title>
-        <meta name="description" content="Distribuidora Morgan - Conoce nuestra empresa, misión y visión. Descubre cómo ofrecemos maquinaria industrial, herramientas especializadas y servicio técnico certificado para potenciar tu negocio.">
 
     </head>
     <body class="bg-white">

@@ -1,10 +1,51 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="es">
     <head>
         @include('partials.header')
+        @php
+            // SEO de la ficha: se arma con los datos del producto, sin configurar nada a mano.
+            $portadaSeo = $producto->imagenes->firstWhere('es_portada', true) ?? $producto->imagenes->first();
+            $imagenSeo = $portadaSeo ? asset('storage/' . $portadaSeo->imagen) : asset('storage/logo/logo_distrimorgan.png');
+            $urlProducto = route('producto.detalle', ['producto' => $producto, 'slug' => $producto->slug]);
+            $textoDescripcion = trim(strip_tags((string) $producto->descripcion));
+            $descripcionSeo = $textoDescripcion !== '' && $textoDescripcion !== $producto->nombre
+                ? $textoDescripcion
+                : $producto->nombre . ($producto->marca ? ' ' . $producto->marca->nombre : '') . ' en Distri Morgan, Neiva - Huila. Producto original con garantía. Cotiza en línea o por WhatsApp.';
 
-        <title>{{ $producto->nombre }} - {{ config('app.name') }}</title>
-        <meta name="description" content="{{ \Illuminate\Support\Str::limit(strip_tags($producto->descripcion), 155) }}">
+            $productoJsonLd = array_filter([
+                '@context' => 'https://schema.org',
+                '@type' => 'Product',
+                'name' => $producto->nombre,
+                'description' => \Illuminate\Support\Str::limit($descripcionSeo, 500),
+                'image' => $producto->imagenes->map(fn ($imagen) => asset('storage/' . $imagen->imagen))->values()->all() ?: [$imagenSeo],
+                'sku' => (string) $producto->id,
+                'url' => $urlProducto,
+                'category' => $producto->categoria?->nombre,
+                'brand' => $producto->marca ? ['@type' => 'Brand', 'name' => $producto->marca->nombre] : null,
+            ]);
+
+            $migasJsonLd = [
+                '@context' => 'https://schema.org',
+                '@type' => 'BreadcrumbList',
+                'itemListElement' => array_values(array_filter([
+                    ['@type' => 'ListItem', 'position' => 1, 'name' => 'Inicio', 'item' => url('/')],
+                    ['@type' => 'ListItem', 'position' => 2, 'name' => 'Productos', 'item' => url('/productos')],
+                    $producto->categoria
+                        ? ['@type' => 'ListItem', 'position' => 3, 'name' => $producto->categoria->nombre, 'item' => url('/productos') . '?categoria_id=' . $producto->categoria->id]
+                        : null,
+                    ['@type' => 'ListItem', 'position' => $producto->categoria ? 4 : 3, 'name' => $producto->nombre, 'item' => $urlProducto],
+                ])),
+            ];
+        @endphp
+        @include('partials.seo', [
+            'titulo' => $producto->nombre . ($producto->marca ? ' ' . $producto->marca->nombre : ''),
+            'descripcion' => $descripcionSeo,
+            'imagen' => $imagenSeo,
+            'tipo' => 'product',
+            'canonical' => $urlProducto,
+            'jsonLd' => [$productoJsonLd, $migasJsonLd],
+        ])
+
     </head>
     <body class="overflow-x-hidden bg-gray-100">
         @include('partials.navbar')

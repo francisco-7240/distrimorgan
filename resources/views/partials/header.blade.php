@@ -1,9 +1,7 @@
 <meta charset="utf-8" />
 <meta name="author" content="Sharrys Tech">
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="robots" content="index, follow">
 <meta name="keywords" content="herramientas, huila, neiva, colombia, industrial, premium, calidad, servicios, distribuidora, negocios, tecnologia, maquinaria, profesionales">
-<link rel="canonical" href="{{ url()->current() }}">
 <meta name="theme-color" content="#c9a03a">
 
 <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">

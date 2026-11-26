@@ -1,11 +1,10 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="es">
     <head>
 
         @include('partials.header')
+        @include('partials.seo', ['titulo' => 'Política de privacidad', 'descripcion' => 'Política de privacidad y tratamiento de datos personales de Distri Morgan, conforme a la Ley 1581 de 2012.'])
 
-        <title>{{ config('app.name') }} - Política de privacidad</title>
-        <meta name="description" content="Distribuidora Morgan - Política de privacidad y tratamiento de datos personales conforme a la Ley 1581 de 2012.">
 
     </head>
     <body class="bg-white">

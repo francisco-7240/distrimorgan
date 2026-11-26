@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Categoria;
+use App\Models\Marca;
 use App\Models\Producto;
 
 /**
@@ -21,6 +23,18 @@ class SitemapController extends Controller
             ['loc' => route('contacto'), 'changefreq' => 'monthly', 'priority' => '0.6'],
             ['loc' => url('/politica-de-privacidad'), 'changefreq' => 'yearly', 'priority' => '0.3'],
         ];
+
+        // Páginas del catálogo por categoría y por marca (solo las que tienen productos activos),
+        // para posicionar búsquedas como "básculas en Neiva".
+        $conProductos = fn ($query) => $query->where('estado', 1);
+
+        foreach (Categoria::where('estado', 1)->whereHas('productos', $conProductos)->orderBy('id')->get(['id']) as $categoria) {
+            $paginas[] = ['loc' => url('/productos') . '?categoria_id=' . $categoria->id, 'changefreq' => 'weekly', 'priority' => '0.8'];
+        }
+
+        foreach (Marca::where('estado', 1)->whereHas('productos', $conProductos)->orderBy('id')->get(['id']) as $marca) {
+            $paginas[] = ['loc' => url('/productos') . '?marca_id=' . $marca->id, 'changefreq' => 'weekly', 'priority' => '0.7'];
+        }
 
         $productos = Producto::where('estado', 1)
             ->with(['imagenes' => fn ($query) => $query->where('es_portada', true)])

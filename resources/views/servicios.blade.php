@@ -1,11 +1,10 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="es">
     <head>
 
         @include('partials.header')
+        @include('partials.seo', ['titulo' => 'Servicio técnico y mantenimiento de básculas y equipos', 'descripcion' => 'Servicio técnico certificado, mantenimiento y reparación de básculas y equipos industriales en Neiva y el Huila, con repuestos originales de cada marca.'])
 
-        <title>{{ config('app.name') }} - Servicios</title>
-        <meta name="description" content="Distribuidora Morgan - Contáctanos para obtener información sobre nuestros productos y servicios. Estamos aquí para ayudarte a potenciar tu negocio con maquinaria industrial, herramientas especializadas y servicio técnico certificado.">
 
     </head>
     <body class="bg-white">

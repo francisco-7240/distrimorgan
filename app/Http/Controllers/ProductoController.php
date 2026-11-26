@@ -416,7 +416,15 @@ class ProductoController extends Controller
         // Obtener marcas
         $marcas = Marca::where('estado', 1)->orderBy('id', 'asc')->get();
 
-        return view('productos.show', compact('productos', 'categorias', 'marcas'));
+        // Categoría y marca filtradas, para el título y la descripción SEO de la página.
+        $categoriaSeleccionada = $request->filled('categoria_id')
+            ? Categoria::find($request->integer('categoria_id'))
+            : null;
+        $marcaSeleccionada = $request->filled('marca_id')
+            ? Marca::find($request->integer('marca_id'))
+            : null;
+
+        return view('productos.show', compact('productos', 'categorias', 'marcas', 'categoriaSeleccionada', 'marcaSeleccionada'));
     }
 
     public function suggestions(Request $request)
