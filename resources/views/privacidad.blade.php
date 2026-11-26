@@ -3,7 +3,7 @@
     <head>
 
         @include('partials.header')
-        @include('partials.seo', ['titulo' => 'Política de privacidad', 'descripcion' => 'Política de privacidad y tratamiento de datos personales de Distri Morgan, conforme a la Ley 1581 de 2012.'])
+        @include('partials.seo', ['titulo' => 'Política de privacidad', 'descripcion' => 'Política de privacidad y tratamiento de datos personales de Distri Morgan, conforme a la Ley 1581 de 2012.', 'indexar' => false])
 
 
     </head>
