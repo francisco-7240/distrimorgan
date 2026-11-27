@@ -26,6 +26,7 @@ class HomeController extends Controller
             'categoria',
             'marca',
             'productoColores.color',
+            'productoColores.imagenes',
             'imagenes',
         ])->where('estado', 1)->orderBy('id')->limit(8);
 

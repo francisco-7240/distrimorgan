@@ -11,7 +11,7 @@
     <div class="producto-card flex h-full flex-col bg-gray-200 p-2 rounded-2xl shadow-sm hover:shadow-xl transition border border-gray-200" data-producto-card data-producto-id="{{ $producto->id }}" data-categoria-id="{{ $producto->categoria_id }}" data-producto-nombre="{{ strtolower($producto->nombre) }}" data-producto-slug="{{ $producto->slug }}" data-marca-id="{{ $producto->marca_id }}" data-producto-fecha="{{ $producto->created_at->timestamp }}">
         <!-- Imagen -->
         <a href="{{ route('producto.detalle', ['producto' => $producto, 'slug' => $producto->slug]) }}" class="flex justify-center relative w-full h-56 overflow-hidden rounded-2xl bg-gray-50 mb-1">
-            <img src="{{ $miniatura ?? $imagenOriginal }}" class="h-56 object-contain" alt="{{ $producto->nombre }}" loading="lazy" decoding="async" onerror="if (this.src !== this.dataset.original) { this.src = this.dataset.original; }" data-original="{{ $imagenOriginal }}">
+            <img src="{{ $miniatura ?? $imagenOriginal }}" class="producto-imagen h-56 object-contain" alt="{{ $producto->nombre }}" loading="lazy" decoding="async" onerror="if (!this.dataset.fallo) { this.dataset.fallo = 1; this.src = this.dataset.original; }" data-original="{{ $imagenOriginal }}" data-portada="{{ $miniatura ?? $imagenOriginal }}" data-portada-original="{{ $imagenOriginal }}">
         </a>
 
         <!-- Marca y colores -->
@@ -32,7 +32,7 @@
                     <div class="flex gap-2">
                         @foreach ($producto->productoColores as $productoColor) 
                         @if (is_null($productoColor->stock) || $productoColor->stock > 0)
-                            <button type="button" class="producto-color w-5 h-5 rounded-full border-2 border-gray-300 cursor-pointer transition hover:scale-110" data-color-id="{{ $productoColor->color->id }}" data-color-name="{{ $productoColor->color->nombre }}" data-color-hex="{{ $productoColor->color->codigo_hex }}" data-producto-color-id="{{ $productoColor->id }}" data-stock="{{ $productoColor->stock ?? '' }}" style="background-color: {{ $productoColor->color->codigo_hex }}" title="{{ $productoColor->color->nombre }} - Stock: {{ $productoColor->stock ?? 'Disponible' }}"></button>
+                            <button type="button" class="producto-color w-5 h-5 rounded-full border-2 border-gray-300 cursor-pointer transition hover:scale-110" data-color-id="{{ $productoColor->color->id }}" data-color-name="{{ $productoColor->color->nombre }}" data-color-hex="{{ $productoColor->color->codigo_hex }}" data-producto-color-id="{{ $productoColor->id }}" data-stock="{{ $productoColor->stock ?? '' }}" data-imagen="{{ \App\Support\Miniatura::url($productoColor->imagenes->first()?->imagen) }}" data-imagen-original="{{ $productoColor->imagenes->first() ? asset('storage/' . $productoColor->imagenes->first()->imagen) : '' }}" style="background-color: {{ $productoColor->color->codigo_hex }}" title="{{ $productoColor->color->nombre }} - Stock: {{ $productoColor->stock ?? 'Disponible' }}"></button>
                         @endif
                         @endforeach
                     </div>

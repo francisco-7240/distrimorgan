@@ -163,6 +163,18 @@ document.addEventListener('turbo:load', () => {
                     : `Stock: ${button.dataset.stock}`;
             }
 
+            // Mostrar la imagen del color; si el color no tiene imagen, volver a la portada
+            const imagenProducto = card.querySelector('.producto-imagen');
+            if (imagenProducto) {
+                const imagenColor = button.dataset.imagen;
+                imagenProducto.dataset.original = button.dataset.imagenOriginal
+                    || imagenColor
+                    || imagenProducto.dataset.portadaOriginal
+                    || imagenProducto.dataset.portada;
+                delete imagenProducto.dataset.fallo;
+                imagenProducto.src = imagenColor || imagenProducto.dataset.portada;
+            }
+
         });
 
     });
@@ -433,14 +445,6 @@ document.addEventListener('turbo:load', () => {
                 return;
             }
 
-            // Imagen de portada
-            const imagenPortada = producto.imagenes
-                .find(imagen => imagen.es_portada);
-
-            const imagen = imagenPortada
-                ? `/storage/${imagenPortada.imagen}`
-                : '/storage/logo/logo_distrimorgan.png';
-
             const productoColor = item.color
                 ? producto.producto_colores?.find(productoColor =>
                     productoColor.id == item.color.producto_color_id ||
@@ -448,6 +452,17 @@ document.addEventListener('turbo:load', () => {
                 )
                 : producto.producto_colores?.find(productoColor => productoColor.color?.es_predeterminado)
                     || producto.producto_colores?.[0];
+
+            // Imagen del color elegido; si no tiene, la de portada
+            const imagenColor = productoColor?.imagenes?.[0];
+            const imagenPortada = producto.imagenes
+                .find(imagen => imagen.es_portada);
+            const imagenMostrar = imagenColor || imagenPortada;
+
+            const imagen = imagenMostrar
+                ? `/storage/${imagenMostrar.imagen}`
+                : '/storage/logo/logo_distrimorgan.png';
+
             const stock = productoColor?.stock ?? null;
 
             if (stock !== null && item.cantidad > stock) {

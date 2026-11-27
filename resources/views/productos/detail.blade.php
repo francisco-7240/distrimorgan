@@ -68,9 +68,9 @@
                     <div class="grid lg:grid-cols-2">
                         <div class="flex min-h-[360px] items-center justify-center bg-gray-50 p-8 lg:min-h-[560px]">
                             @if ($imagenPortada && \Illuminate\Support\Facades\Storage::disk('public')->exists($imagenPortada->imagen))
-                                <img src="{{ asset('storage/' . $imagenPortada->imagen) }}" alt="{{ $producto->nombre }}" class="max-h-[520px] w-full object-contain">
+                                <img src="{{ asset('storage/' . $imagenPortada->imagen) }}" alt="{{ $producto->nombre }}" class="producto-imagen max-h-[520px] w-full object-contain" data-portada="{{ asset('storage/' . $imagenPortada->imagen) }}">
                             @else
-                                <img src="{{ asset('storage/logo/logo_distrimorgan.png') }}" alt="{{ $producto->nombre }}" class="max-h-72 w-full object-contain">
+                                <img src="{{ asset('storage/logo/logo_distrimorgan.png') }}" alt="{{ $producto->nombre }}" class="producto-imagen max-h-72 w-full object-contain" data-portada="{{ asset('storage/logo/logo_distrimorgan.png') }}">
                             @endif
                         </div>
 
@@ -94,7 +94,7 @@
                                     <div class="flex flex-wrap gap-3">
                                         @foreach ($producto->productoColores as $productoColor)
                                             @if (!$productoColor->color?->es_predeterminado && (is_null($productoColor->stock) || $productoColor->stock > 0))
-                                                <button type="button" class="producto-color h-8 w-8 rounded-full border-2 border-gray-300 transition hover:scale-110" data-color-id="{{ $productoColor->color->id }}" data-color-name="{{ $productoColor->color->nombre }}" data-color-hex="{{ $productoColor->color->codigo_hex }}" data-producto-color-id="{{ $productoColor->id }}" data-stock="{{ $productoColor->stock ?? '' }}" style="background-color: {{ $productoColor->color->codigo_hex }}" title="{{ $productoColor->color->nombre }}"></button>
+                                                <button type="button" class="producto-color h-8 w-8 rounded-full border-2 border-gray-300 transition hover:scale-110" data-color-id="{{ $productoColor->color->id }}" data-color-name="{{ $productoColor->color->nombre }}" data-color-hex="{{ $productoColor->color->codigo_hex }}" data-producto-color-id="{{ $productoColor->id }}" data-stock="{{ $productoColor->stock ?? '' }}" data-imagen="{{ $productoColor->imagenes->first() ? asset('storage/' . $productoColor->imagenes->first()->imagen) : '' }}" style="background-color: {{ $productoColor->color->codigo_hex }}" title="{{ $productoColor->color->nombre }}"></button>
                                             @endif
                                         @endforeach
                                     </div>

@@ -107,6 +107,7 @@
                             <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700">Color</th>
                             <th class="px-4 py-3 text-center text-sm font-semibold text-gray-700">Stock Actual</th>
                             <th class="px-4 py-3 text-center text-sm font-semibold text-gray-700">Nuevo Stock</th>
+                            <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700">Imagen del color</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-200">
@@ -132,6 +133,34 @@
                                         min="0"
                                         class="w-24 text-center rounded-lg border border-gray-300 px-2 py-2"
                                     >
+                                </td>
+                                <td class="px-4 py-3">
+                                    @if ($productoColor->color?->es_predeterminado)
+                                        <span class="text-sm text-gray-400">Usa la imagen de portada</span>
+                                    @else
+                                        <div class="flex items-center gap-3">
+                                            @if ($productoColor->imagenes->first())
+                                                <img src="{{ asset('storage/' . $productoColor->imagenes->first()->imagen) }}" alt="{{ $productoColor->color->nombre }}" class="h-14 w-14 rounded-lg border border-gray-200 bg-white object-contain">
+                                            @endif
+                                            <div class="space-y-1">
+                                                <input
+                                                    type="file"
+                                                    name="imagen_color[{{ $productoColor->id }}]"
+                                                    accept="image/jpeg,image/png,image/webp"
+                                                    class="block w-full text-sm text-gray-700"
+                                                >
+                                                @if ($productoColor->imagenes->first())
+                                                    <label class="flex items-center gap-2 text-xs text-gray-600">
+                                                        <input type="checkbox" name="eliminar_imagen_color[{{ $productoColor->id }}]" value="1" class="rounded border-gray-300">
+                                                        Quitar imagen
+                                                    </label>
+                                                @endif
+                                                @error('imagen_color.' . $productoColor->id)
+                                                    <span class="text-red-500 text-xs">{{ $message }}</span>
+                                                @enderror
+                                            </div>
+                                        </div>
+                                    @endif
                                 </td>
                             </tr>
                         @endforeach

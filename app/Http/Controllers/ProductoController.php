@@ -293,7 +293,7 @@ class ProductoController extends Controller
 
     public function edit(Producto $producto)
     {
-        $producto->load('imagenes');
+        $producto->load(['imagenes', 'productoColores.color', 'productoColores.imagenes']);
         $categorias = Categoria::orderBy('nombre')->get();
         $marcas = Marca::orderBy('nombre')->get();
 
@@ -311,8 +311,14 @@ class ProductoController extends Controller
             'stock' => ['nullable', 'array'],
             'stock.*' => ['nullable', 'integer', 'min:0'],
             'imagen_portada' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'imagen_color' => ['nullable', 'array'],
+            'imagen_color.*' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'eliminar_imagen_color' => ['nullable', 'array'],
         ], [
             'imagen_portada.max' => 'La imagen no debe superar los 2 MB.',
+            'imagen_color.*.image' => 'La imagen del color debe ser una imagen.',
+            'imagen_color.*.mimes' => 'La imagen del color debe ser JPG, PNG o WEBP.',
+            'imagen_color.*.max' => 'La imagen del color no debe superar los 5 MB.',
         ]);
 
         $producto->update([
@@ -350,6 +356,37 @@ class ProductoController extends Controller
             ]);
         }
 
+        // Imágenes por color: la que se suba reemplaza a la anterior de ese color.
+        $categoria = Categoria::find($validated['categoria_id']);
+        $carpetaColores = 'productos/' . ($categoria ? Str::slug($categoria->nombre) : 'sin-categoria');
+
+        foreach ($producto->productoColores()->with(['color', 'imagenes'])->get() as $productoColor) {
+            $nuevaImagen = $request->file("imagen_color.{$productoColor->id}");
+            $eliminar = $request->boolean("eliminar_imagen_color.{$productoColor->id}");
+
+            if (!$nuevaImagen && !$eliminar) {
+                continue;
+            }
+
+            foreach ($productoColor->imagenes as $imagenAnterior) {
+                Storage::disk('public')->delete($imagenAnterior->imagen);
+                $imagenAnterior->delete();
+            }
+
+            if ($nuevaImagen) {
+                $nombreColor = Str::slug($productoColor->color?->nombre ?? 'color-' . $productoColor->id);
+                $filename = $producto->slug . '-' . $nombreColor . '-' . time() . '.' . strtolower($nuevaImagen->getClientOriginalExtension());
+                $nuevaImagen->storeAs($carpetaColores, $filename, 'public');
+
+                $producto->imagenes()->create([
+                    'producto_color_id' => $productoColor->id,
+                    'imagen' => $carpetaColores . '/' . $filename,
+                    'es_portada' => false,
+                    'orden' => 0,
+                ]);
+            }
+        }
+
         session()->flash('success', 'Producto actualizado correctamente');
         return redirect()->route('productos.index');
     }
@@ -372,7 +409,7 @@ class ProductoController extends Controller
 
     public function detail(Producto $producto, string $slug)
     {
-        $producto->load(['categoria', 'marca', 'productoColores.color', 'imagenes']);
+        $producto->load(['categoria', 'marca', 'productoColores.color', 'productoColores.imagenes', 'imagenes']);
 
         abort_unless($producto->estado && $producto->slug === $slug, 404);
 
@@ -401,6 +438,7 @@ class ProductoController extends Controller
                 'categoria',
                 'marca',
                 'productoColores.color',
+                'productoColores.imagenes',
                 'imagenes',
             ])
             ->where('estado', 1)
