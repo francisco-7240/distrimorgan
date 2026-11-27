@@ -62,6 +62,42 @@
                     @enderror
                 </div>
 
+                <!-- Galería de imágenes -->
+                <div>
+                    <label for="galeria" class="block text-sm font-semibold text-gray-700 mb-1">Galería de imágenes</label>
+                    <p class="mb-2 text-xs text-gray-500">Se muestran en el carrusel de la ficha del producto, después de la portada.</p>
+
+                    @if ($producto->imagenes->where('es_portada', false)->whereNull('producto_color_id')->count())
+                        <div class="mb-3 grid grid-cols-3 gap-2">
+                            @foreach ($producto->imagenes->where('es_portada', false)->whereNull('producto_color_id')->sortBy('orden') as $imagenGaleria)
+                                <label class="relative block cursor-pointer rounded-lg border border-gray-200 bg-white p-1">
+                                    <img src="{{ asset('storage/' . $imagenGaleria->imagen) }}" alt="{{ $producto->nombre }}" class="h-20 w-full rounded object-contain">
+                                    <span class="mt-1 flex items-center gap-1 text-xs text-gray-600">
+                                        <input type="checkbox" name="eliminar_galeria[]" value="{{ $imagenGaleria->id }}" class="rounded border-gray-300">
+                                        Quitar
+                                    </span>
+                                </label>
+                            @endforeach
+                        </div>
+                    @endif
+
+                    <input
+                        type="file"
+                        name="galeria[]"
+                        id="galeria"
+                        accept="image/jpeg,image/png,image/webp"
+                        multiple
+                        class="block w-full rounded-lg border border-gray-300 bg-white px-3 py-3 text-sm text-gray-900"
+                    >
+                    <p class="mt-1 text-xs text-gray-500">Puedes elegir varias a la vez. JPG, PNG o WEBP, máximo 5 MB cada una.</p>
+                    @error('galeria')
+                        <span class="text-red-500 text-sm">{{ $message }}</span>
+                    @enderror
+                    @error('galeria.*')
+                        <span class="text-red-500 text-sm">{{ $message }}</span>
+                    @enderror
+                </div>
+
                 <!-- Categoría -->
                 <div>
                     <label for="categoria_id" class="block text-sm font-semibold text-gray-700 mb-1">Categoría</label>

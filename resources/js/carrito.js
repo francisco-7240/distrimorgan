@@ -173,6 +173,9 @@ document.addEventListener('turbo:load', () => {
                     || imagenProducto.dataset.portada;
                 delete imagenProducto.dataset.fallo;
                 imagenProducto.src = imagenColor || imagenProducto.dataset.portada;
+
+                // En la ficha con carrusel, volver a la primera imagen para que se vea el color
+                card.querySelector('.productoCarrusel')?.swiper?.slideTo(0);
             }
 
         });

@@ -62,13 +62,46 @@
                     $coloresDisponibles = $producto->productoColores->filter(fn ($productoColor) => !$productoColor->color?->es_predeterminado && (is_null($productoColor->stock) || $productoColor->stock > 0));
                     $productoSinColor = $coloresDisponibles->isEmpty();
                     $stockProducto = $productoSinColor ? $producto->productoColores->first()?->stock : null;
+
+                    // Carrusel: portada primero y luego la galería (las imágenes de color se muestran al elegir el color).
+                    $imagenesCarrusel = collect([$imagenPortada])
+                        ->merge($producto->imagenes->where('es_portada', false)->whereNull('producto_color_id')->sortBy('orden'))
+                        ->filter(fn ($imagen) => $imagen && \Illuminate\Support\Facades\Storage::disk('public')->exists($imagen->imagen))
+                        ->map(fn ($imagen) => asset('storage/' . $imagen->imagen))
+                        ->values();
                 @endphp
 
                 <article data-aos="fade-up" data-producto-card class="overflow-hidden rounded-3xl bg-white shadow-xl">
                     <div class="grid lg:grid-cols-2">
-                        <div class="flex min-h-[360px] items-center justify-center bg-gray-50 p-8 lg:min-h-[560px]">
-                            @if ($imagenPortada && \Illuminate\Support\Facades\Storage::disk('public')->exists($imagenPortada->imagen))
-                                <img src="{{ asset('storage/' . $imagenPortada->imagen) }}" alt="{{ $producto->nombre }}" class="producto-imagen max-h-[520px] w-full object-contain" data-portada="{{ asset('storage/' . $imagenPortada->imagen) }}">
+                        <div class="flex min-h-[360px] min-w-0 items-center justify-center bg-gray-50 p-8 lg:min-h-[560px]">
+                            @if ($imagenesCarrusel->count() > 1)
+                                <!-- Carrusel de imágenes -->
+                                <div class="w-full min-w-0">
+                                    <div class="swiper productoCarrusel relative">
+                                        <div class="swiper-wrapper">
+                                            @foreach ($imagenesCarrusel as $indice => $urlImagen)
+                                                <div class="swiper-slide flex items-center justify-center">
+                                                    <img src="{{ $urlImagen }}" alt="{{ $producto->nombre }} - imagen {{ $indice + 1 }}" class="{{ $indice === 0 ? 'producto-imagen ' : '' }}h-[360px] w-full object-contain lg:h-[460px]" @if ($indice === 0) data-portada="{{ $urlImagen }}" @else loading="lazy" @endif>
+                                                </div>
+                                            @endforeach
+                                        </div>
+                                        <button type="button" class="carrusel-anterior absolute left-0 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-2xl text-dark shadow hover:bg-primary" aria-label="Imagen anterior"><i class="bx bx-chevron-left"></i></button>
+                                        <button type="button" class="carrusel-siguiente absolute right-0 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-2xl text-dark shadow hover:bg-primary" aria-label="Imagen siguiente"><i class="bx bx-chevron-right"></i></button>
+                                    </div>
+
+                                    <!-- Miniaturas -->
+                                    <div class="swiper productoMiniaturas mt-4">
+                                        <div class="swiper-wrapper">
+                                            @foreach ($imagenesCarrusel as $indice => $urlImagen)
+                                                <div class="swiper-slide cursor-pointer rounded-lg border-2 border-transparent bg-white p-1 opacity-60 transition">
+                                                    <img src="{{ $urlImagen }}" alt="" class="h-16 w-full object-contain" loading="lazy">
+                                                </div>
+                                            @endforeach
+                                        </div>
+                                    </div>
+                                </div>
+                            @elseif ($imagenesCarrusel->count() === 1)
+                                <img src="{{ $imagenesCarrusel->first() }}" alt="{{ $producto->nombre }}" class="producto-imagen max-h-[520px] w-full object-contain" data-portada="{{ $imagenesCarrusel->first() }}">
                             @else
                                 <img src="{{ asset('storage/logo/logo_distrimorgan.png') }}" alt="{{ $producto->nombre }}" class="producto-imagen max-h-72 w-full object-contain" data-portada="{{ asset('storage/logo/logo_distrimorgan.png') }}">
                             @endif
@@ -127,5 +160,32 @@
         </main>
 
         @include('partials.footer')
+
+        <style>
+            .productoMiniaturas .swiper-slide-thumb-active { opacity: 1; border-color: #C9A03A; }
+        </style>
+        <script>
+            (() => {
+                const carrusel = document.querySelector('.productoCarrusel');
+
+                if (!carrusel || typeof Swiper === 'undefined') return;
+
+                const miniaturas = new Swiper('.productoMiniaturas', {
+                    slidesPerView: 4,
+                    spaceBetween: 8,
+                    watchSlidesProgress: true,
+                    breakpoints: { 640: { slidesPerView: 5 } },
+                });
+
+                new Swiper(carrusel, {
+                    spaceBetween: 16,
+                    navigation: {
+                        nextEl: carrusel.querySelector('.carrusel-siguiente'),
+                        prevEl: carrusel.querySelector('.carrusel-anterior'),
+                    },
+                    thumbs: { swiper: miniaturas },
+                });
+            })();
+        </script>
     </body>
 </html>

@@ -314,7 +314,15 @@ class ProductoController extends Controller
             'imagen_color' => ['nullable', 'array'],
             'imagen_color.*' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
             'eliminar_imagen_color' => ['nullable', 'array'],
+            'galeria' => ['nullable', 'array', 'max:15'],
+            'galeria.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'eliminar_galeria' => ['nullable', 'array'],
+            'eliminar_galeria.*' => ['integer'],
         ], [
+            'galeria.max' => 'Puedes subir máximo 15 imágenes a la vez.',
+            'galeria.*.image' => 'Cada archivo de la galería debe ser una imagen.',
+            'galeria.*.mimes' => 'Las imágenes de la galería deben ser JPG, PNG o WEBP.',
+            'galeria.*.max' => 'Cada imagen de la galería no debe superar los 5 MB.',
             'imagen_portada.max' => 'La imagen no debe superar los 2 MB.',
             'imagen_color.*.image' => 'La imagen del color debe ser una imagen.',
             'imagen_color.*.mimes' => 'La imagen del color debe ser JPG, PNG o WEBP.',
@@ -383,6 +391,34 @@ class ProductoController extends Controller
                     'imagen' => $carpetaColores . '/' . $filename,
                     'es_portada' => false,
                     'orden' => 0,
+                ]);
+            }
+        }
+
+        // Galería: quitar las imágenes marcadas y agregar las nuevas al final.
+        $imagenesGaleria = $producto->imagenes()
+            ->where('es_portada', false)
+            ->whereNull('producto_color_id');
+
+        if ($idsEliminar = $request->input('eliminar_galeria', [])) {
+            foreach ((clone $imagenesGaleria)->whereIn('id', $idsEliminar)->get() as $imagenGaleria) {
+                Storage::disk('public')->delete($imagenGaleria->imagen);
+                $imagenGaleria->delete();
+            }
+        }
+
+        if ($request->hasFile('galeria')) {
+            $orden = ((clone $imagenesGaleria)->max('orden') ?? 0) + 1;
+
+            foreach ($request->file('galeria') as $imagenGaleria) {
+                $filename = $producto->slug . '-' . $orden . '-' . time() . '.' . strtolower($imagenGaleria->getClientOriginalExtension());
+                $imagenGaleria->storeAs($carpetaColores, $filename, 'public');
+
+                $producto->imagenes()->create([
+                    'producto_color_id' => null,
+                    'imagen' => $carpetaColores . '/' . $filename,
+                    'es_portada' => false,
+                    'orden' => $orden++,
                 ]);
             }
         }
